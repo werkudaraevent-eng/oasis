@@ -335,6 +335,39 @@ class ActivityTaskModalRedirectTest extends TestCase
         $this->assertStringNotContainsString('task=', $location);
     }
 
+    public function test_store_preserves_board_view_from_request_query_without_referer(): void
+    {
+        $response = $this->actingAs($this->user)
+            ->post(route('activity.task.store', [
+                'view' => 'board',
+                'scope' => 'my',
+                'modal' => 'create',
+                'date' => '2026-04-13',
+            ]), [
+                'task_title' => 'Create from board view',
+                'task_description' => 'Board must not fall back to the paginated list dataset',
+                'activity_type_id' => $this->activityType->id,
+                'sub_activity_id' => null,
+                'status' => 'planned',
+                'priority' => 'medium',
+                'task_date' => now()->format('Y-m-d'),
+                'due_date' => now()->addDay()->format('Y-m-d'),
+                'participant_ids' => [],
+                'start_time' => '',
+                'end_time' => '',
+                'completed_date' => '',
+            ]);
+
+        $location = $response->headers->get('Location');
+
+        $this->assertNotNull($location);
+        $this->assertStringStartsWith(route('activity.task.index'), $location);
+        $this->assertStringContainsString('view=board', $location);
+        $this->assertStringContainsString('scope=my', $location);
+        $this->assertStringNotContainsString('modal=create', $location);
+        $this->assertStringNotContainsString('date=2026-04-13', $location);
+    }
+
     public function test_task_index_includes_selected_task_payload_when_modal_query_is_present(): void
     {
         $response = $this->actingAs($this->user)
