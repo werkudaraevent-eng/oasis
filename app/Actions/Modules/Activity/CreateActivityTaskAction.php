@@ -117,6 +117,17 @@ class CreateActivityTaskAction
     private function resolveTaskCreateRedirectUrl(Request $request): string
     {
         $fallbackUrl = route('activity.task.index');
+
+        // Prefer the query the client sent with the request. The referer is a
+        // weaker signal: browsers may strip it, and losing `view=board` makes
+        // the index fall back to the paginated list dataset.
+        $explicitQuery = $request->query();
+        unset($explicitQuery['modal'], $explicitQuery['task'], $explicitQuery['date']);
+
+        if ($explicitQuery !== []) {
+            return route('activity.task.index', $explicitQuery);
+        }
+
         $referer = $request->headers->get('referer');
 
         if (! is_string($referer) || $referer === '') {

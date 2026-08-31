@@ -218,7 +218,7 @@ export function TaskFormModal({
             : Object.fromEntries(new URLSearchParams(window.location.search).entries());
         const url = isEditing
             ? route('activity.task.update', { task: task!.id, ...currentQuery })
-            : route('activity.task.store');
+            : route('activity.task.store', currentQuery);
         const method = isEditing ? put : post;
 
         method(url, {
